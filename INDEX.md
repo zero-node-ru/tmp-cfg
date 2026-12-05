@@ -6,4 +6,4 @@
 ## Active Projects
 - **tMCP:** [SPEC](projects/tmcp/SPEC.md) | [Notes](projects/tmcp/notes.md)
 - **RDNA2 Strata:** [SPEC](projects/rdna2-strata/SPEC.md) | [Notes](projects/rdna2-strata/notes.md)
-Sync test OK
+- 
