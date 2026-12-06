@@ -9,7 +9,7 @@
   - Stop/Sleep: `pkill -f watcher.sh` + `Release wakelock`
 
 ## Published Portfolio Repositories (`zero-node-ru`)
-- **`zero-node-ru/tmcp` (v0.1.0 Published):** Token-Efficient Model Context Protocol (75–97% token reduction, dual-mode Rust CLI + `--mcp-server` stdio bridge, 4-layer `LoopGuard`, `>2KB` spill-to-disk, plus Tier 2 Zero-Text `u32` token-level & KV-cache/DeltaNet rollback spec).
+- **`zero-node-ru/ztmcp` (v0.1.0 Published):** Token-Efficient Model Context Protocol (75–97% token reduction, dual-mode Rust CLI + `--mcp-server` stdio bridge, 4-layer `LoopGuard`, `>2KB` spill-to-disk, plus Tier 2 Zero-Text `u32` token-level & KV-cache/DeltaNet rollback spec).
   - Local repo path: `/root/tmcp-repo`
   - Topics: `rust`, `mcp`, `llm`, `ai-agents`, `token-optimization`, `local-llm`
 
