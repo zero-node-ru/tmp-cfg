@@ -1,7 +1,4 @@
-# Shared Knowledge Base & Memory
-- Environment: OnePlus 6 (8/256), LineageOS + microG, Termux + Debian 13 proot.
-- Sync bridge: Obsidian <-> /sdcard/AI_Workspace <-> zero-node-ru/tmp-cfg.
-# Shared Knowledge Base & Memory
+# # Shared Knowledge Base & Memory
 
 ## Environment & Sync Bridge
 - **Device:** OnePlus 6 (8GB/256GB), LineageOS + microG (unrooted)
