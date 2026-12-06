@@ -1,4 +1,4 @@
-# # Shared Knowledge Base & Memory
+# Shared Knowledge Base & Memory
 
 ## Environment & Sync Bridge
 - **Device:** OnePlus 6 (8GB/256GB), LineageOS + microG (unrooted)
