@@ -49,3 +49,41 @@ The model emits concise XML-like control blocks instead of JSON objects:
 - **Async Background Task Queue (`tokio`):** Long-running commands (`cargo build`, test suites, crawlers) run asynchronously via `spawn_task` and are polled via `task_status` without blocking the agent loop.
 - **Safe Data Operations:** Dedicated primitives like `pg_dump` stream database exports directly to disk rather than dumping megabytes of SQL into LLM context.
 
+---
+
+## 3. Tier 2 Specification: Native Zero-Text / Token-Level Engine
+
+Tier 2 eliminates UTF-8 text serialization, JSON parsing, and HTTP/stdio overhead entirely during local LLM inference by operating directly on **raw `u32` token IDs** and **Zero-Copy binary structures (`rkyv`)**.
+
+### 3.1. Inference Engine Hook (Basalt / Strata C++ Core)
+- **Interception Point:** Inside the C++ inference loop (`src/`), strictly **after** speculative decoding verification (MTP / DFlash 2 / DSpark) commits valid tokens, and **before** UTF-8 detokenization or `serve/` network layers.
+- **Zero-Copy IPC:** The C++ sampler pushes/reads raw `u32` token IDs directly via a lock-free **Shared Memory Ring-Buffer** (`mmap` / FFI) connected to the Rust tMCP daemon.
+
+### 3.2. Special Control Tokens & "BIOS + Spoilers"
+- **Minimalist System Prompt:** Only 4 category spoiler headers exist in the initial context (`[WEB]`, `[FS]`, `[DB]`, `[SYS]`).
+- **Control Token Triggers:**
+  - `<|tool_open|>` — pauses autoregressive generation; the daemon records `pos_start` and injects pre-tokenized (`u32`) schema instructions for the requested category.
+  - `<|tool_exec|>` — daemon executes the binary-decoded command (`rkyv`).
+  - `<|tool_close|>` — triggers context cleanup and fact injection.
+
+### 3.3. KV-Cache & Recurrent State-Snapshot Rollback
+To prevent intermediate tool schemas, raw search queries, and rejected noise from polluting the model's attention window:
+1. **Snapshot at `<|tool_open|>`:** The engine saves `pos_start` and takes a binary snapshot of recurrent/linear state layers (e.g., Gated DeltaNet states in hybrid architectures like Qwen4).
+2. **Execution & Filtering:** The daemon runs the tool and filters results in RAM.
+3. **Rollback at `<|tool_close|>`:** The engine restores the recurrent state snapshot, truncates the KV-cache back to `pos_start`, and runs a fast single-pass prefill **only on the clean, pre-tokenized (`u32`) factual payload**. All intermediate tool-calling tokens vanish from the model's memory.
+
+### 3.4. Streaming Headless Browser & In-Memory RAG (`Obscura` Core)
+- **Lean Library Integration:** Strips out `obscura-cli` and `obscura-cdp`, linking directly to core Rust crates (`browser`, `dom`, `net`, `js`).
+- **Zero-Copy Pipeline (`tokio::sync::mpsc`):**
+  1. **DOM Arena Traversal:** Extracts clean text nodes directly from the DOM arena without intermediate string allocations.
+  2. **Micro-Batched Embedding:** Streams chunks into a lazy-loaded ONNX/Candle embedder (`bge-m3`).
+  3. **Hybrid Scoring (SIMD + BM25 RRF):** Ranks chunks via SIMD dot-product similarity fused with BM25 Reciprocal Rank Fusion, discarding irrelevant web noise in RAM before any tokens reach the LLM.
+
+---
+
+## 4. Target Repository & Release Roadmap
+
+- **v0.1.0 (Current Milestone — Tier 1 MVP):** Single-binary Rust daemon (`tmcp`) supporting autonomous CLI mode, `--mcp-server` stdio bridge, `LoopGuard`, `>2KB` spill-to-disk protection, and async task queue.
+- **v0.2.0 (Obscura Embedded):** Direct Rust crate integration for Zero-Copy web extraction and local SIMD/BM25 filtering.
+- **v0.3.0 (Tier 2 Native Bridge):** Shared-memory `u32` token ring-buffer and C++ FFI hooks for Basalt / Strata with KV-cache & DeltaNet state rollback.
+
