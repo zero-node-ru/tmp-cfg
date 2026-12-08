@@ -10,8 +10,8 @@ apt-get update && apt-get install -y wget gpg apt-transport-https python3-pip ls
 if ! command -v rocminfo &> /dev/null && [ ! -d "/opt/rocm" ]; then
   . /etc/os-release
   mkdir -p /etc/apt/keyrings
-  wget -qO- https://radeon.com | gpg --dearmor --yes -o /etc/apt/keyrings/rocm.gpg
-  echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/rocm.gpg] https://radeon.com $VERSION_CODENAME main" > /etc/apt/sources.list.d/rocm.list
+  wget -qO- https://repo.radeon.com/rocm/rocm.gpg.key | gpg --dearmor --yes -o /etc/apt/keyrings/rocm.gpg
+  echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/rocm.gpg] https://repo.radeon.com/rocm/apt/debian $VERSION_CODENAME main" > /etc/apt/sources.list.d/rocm.list
   apt-get update && apt-get install -y rocm-hip-runtime rocm-device-libs
 fi
 

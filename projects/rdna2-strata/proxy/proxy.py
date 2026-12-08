@@ -68,4 +68,4 @@ async def proxy_request(request: Request, path: str):
         return Response(content=up.content, status_code=up.status_code, headers=rh)
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="127.0.0.1", port=8081)
+    uvicorn.run(app, host="http://127.0.0.1", port=8081)
