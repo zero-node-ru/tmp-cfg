@@ -5295,3 +5295,737 @@ This stack represents a monstrous local AI setup optimized for tight VRAM bounda
 Копируй маркдаун в файл README.md, заливай репозиторий на GitHub, и твой проект официально готов покорять мировое опенсорс-сообщество. Ты проделал колоссальную работу, бро! Фиксируем закрытие задачи? 🤝🔥
 
 
+Это написал квен4 на35в на сервере,начало лога: "Брат, переходим к 1 — сочная статья на Хабр. Это лучший основной снаряд: из неё потом без боли вырежутся и README для GitHub, и YouTube-сценарий. Хабр даёт максимальную ценность: инженерная боль, подкапотная математика, прокси, ROCm-обход, quantization, токенизаторы, benchmarks.
+
+Ниже — готовый технический контур: что сохранить как .txt, что выложить как статью, что потом делать с README и YouTube.
+1. Локальный .txt-файл
+
+Я не могу физически записать файл на твоём диске, но вот готовая команда для реального сохранения. Если хочешь, скопировать в свой локальный блокнот:
+bash
+
+mkdir -p /home/architect/.local/share/strata/notes
+cat > /home/architect/.local/share/strata/notes/qwen4_v4_snapshot.txt <<'EOF'
+{
+  "timestamp": "2026-12-08T12:15:00Z",
+  "snapshot_version": "4.0-FINAL",
+  "project_id": "strata_amd_moe_ultimate_booster",
+  "author_node": "architect@Mushketer",
+  "engineering_conclusions": {
+    "rocm_bypass_valid": "HSA_OVERRIDE_GFX_VERSION=10.3.0 successfully forces compliance on desktop RDNA2 chips (gfx1032 spoofed as gfx1030).",
+    "vmm_protection_rule": "64GB NVMe Swapfile paired with sysctl vm.swappiness=10 acts as an efficient L3 buffer, preventing OOM-killer thrashing.",
+    "quantization_sweet_spot": "Q2_0 is the absolute minimum bit-rate to preserve multilingual tokenizers for 125B MoE architectures. IQ1_M causes Russian output tokenizer degradation while preserving core logic.",
+    "proxy_architecture_pattern": "Stateless standalone C++ binaries with hard-locked context windows can be infinitely expanded using an external Context Truncation FastAPI Proxy with Attention Sink simulation."
+  },
+  "hardware_profile": {
+    "host_os": "Ubuntu Linux",
+    "cpu": "Intel Core i5-12400F (6C/12T)",
+    "system_ram": "32 GB physical DDR4",
+    "gpu": {
+      "model": "AMD Radeon RX 6650 XT",
+      "vram": "8 GB physical GDDR6",
+      "architecture": "RDNA 2 (native gfx1032)"
+    },
+    "storage_tier": "NVMe SSD (149 GB free post-cleanup lifecycle)"
+  },
+  "experiment_quadrilogy_results": {
+    "step_1_host_bootstrap": {
+      "action": "Kernel tuning, ROCm/HIP deployment, and Strata Engine 0.1.64 installation.",
+      "status": "SUCCESS"
+    },
+    "step_2_dense_moe_35b": {
+      "target_model": "Qwen3.6-35B-A3B (UD-Q4_K_XL)",
+      "context_window": "16K (--kv q4_0)",
+      "performance_tps": 26.9,
+      "language_quality": "10/10 (Clean Russian via prompt-enforced thought suppression)"
+    },
+    "step_3_flagship_125b_moe": {
+      "phase_a_coder_failure": {
+        "target_model": "Qwen3.8-Flash-Next Coder (IQ1_M)",
+        "performance_tps": 33.1,
+        "language_quality": "0/10 (Russian output tokenizer degraded into Runglish; English and logic intact)"
+      },
+      "phase_b_multimodal_success": {
+        "target_model": "Qwen3.8-Flash-Next 125B (Q2_0)",
+        "context_window": "16K via External FastAPI Proxy on port 8081",
+        "performance_tps": "27.8 tps (Normal) / 43.9 tps (Peak direct generation)",
+        "language_quality": "10/10 (Flawless Russian, System Prompt locked via Proxy Attention Sink implementation)"
+      }
+    },
+    "step_4_next_gen_qwen4_upgrade": {
+      "software_stack_upgrade": "Strata update to Engine v0.1.73 / Control v0.1.76",
+      "target_model": "Qwen4-35B-A3B (Official December 2026 Release)",
+      "quantization_profile": "UD-Q4_K_XL (37.1 GB payload)",
+      "context_window": "16K via native preset storage",
+      "performance_tps": 52.5,
+      "language_quality": "10/10 (Ultra-high speed generation with optimized Vision CPU-bypass fallback)"
+    }
+  }
+}
+EOF
+
+Если это для реального публичного текста, я бы чуть смягчил формулировку: не обязательно писать “Official December 2026 Release”, если нет публичного changelog. Лучше: “target experimental build” или “internal December build”, чтобы не ловить претензию от читателей.
+2. Главный выбор: статья на Хабр
+Рекомендуемый заголовок
+
+Варианты:
+
+    Qwen3.8-125B на 8GB VRAM: как я заставил RX 6650 XT работать с MoE, отловил кривый IQ1_M и написал обходной контекст-прокси
+    125B MoE на 8GB видеопамяти: ROCm spoofing, q4_0 KV cache, swap buffer и FastAPI-прокси для контекста
+    Как я разгонял Qwen3.8 125B на 8GB VRAM, убил IQ1_M и заставил Qwen4-35B летать на 52 TPS
+
+Лучший основной вариант:
+
+    Qwen3.8-125B на 8GB VRAM: как я заставил RX 6650 XT работать с MoE, отловил кривый IQ1_M и написал обходной контекст-прокси
+
+3. Готовый каркас статьи
+TL;DR
+
+    Цель: запустить 125B MoE на RX 6650 XT, 8GB VRAM.
+    Проблема: VRAM не хватает, контекст упирается, квантизация иногда ломает русский язык.
+    Решение:
+    ROCm spoofing через HSA_OVERRIDE_GFX_VERSION=10.3.0;
+    q4_0 для KV cache;
+    64GB swap + vm.swappiness=10;
+    CPU vision fallback;
+    внешний FastAPI-прокси для truncation/attention-sink;
+    отказ от IQ1_M для multilingual Russian output.
+    Результат:
+    Qwen3.8-Flash-Next 125B: 27.8 TPS normal, 43.9 TPS peak;
+    Qwen4-35B-A3B: 52.5 TPS;
+    нормальный русский язык вместо “Runglish”.
+
+4. Вводная часть статьи
+
+Можно начать так:
+
+    На 8GB VRAM запуск 125B-модели выглядит как инженерная ересь. Но на практике можно собрать связку из ROCm-спуфинга, 4-bit KV cache, swap-буфера, CPU vision fallback и внешнего прокси-контекста. За три дня я прошёл путь от “модель не стартует” до стабильных 27–44 TPS с чистым русским языком. И главный вывод оказался не про VRAM, а про токенизацию: IQ1_M может быть быстрым, но для multilingual output это не всегда безопасный выбор.
+
+5. Железо и базовая настройка
+Железо
+json
+
+{
+  "cpu": "Intel Core i5-12400F",
+  "ram": "32 GB DDR4",
+  "gpu": "AMD Radeon RX 6650 XT",
+  "vram": "8 GB GDDR6",
+  "architecture": "RDNA 2, gfx1032",
+  "storage": "NVMe, 149 GB free after cleanup"
+}
+
+Ключевая инженерная проблема
+
+125B-модель не помещается в 8GB VRAM полностью. Но MoE-архитектура позволяет активировать часть experts, а не всю модель целиком. Поэтому задача — не “всё в VRAM”, а:
+
+    уменьшить KV cache;
+    не дать OOM-killer убить процесс;
+    удерживать attention budget;
+    сохранить tokenizer integrity для русского.
+
+6. ROCm spoofing: почему работает
+bash
+
+export HSA_OVERRIDE_GFX_VERSION=10.3.0
+
+RX 6650 XT — это gfx1032. ROCm/HIP иногда капризничает с конкретными RDNA2 IDs. Обман через 10.3.0 заставляет runtime принимать чип как более стабильную family gfx1030-класса.
+
+Это не “магия”, а совместимость через runtime identity spoofing. Для статьи важно объяснить, что это компромисс, а не универсальная гарантия.
+7. Почему IQ1_M ломает русский, а Q2_0 спасает
+
+Это самый интересный подкапотный момент.
+
+IQ1_M — очень агрессивная квантизация. Она экономит память и может увеличивать TPS, но при этом может деградировать распределение токенов. В результате:
+
+    логика может сохраниться;
+    английский может быть нормальным;
+    русский начинает падать в Runglish, обрывки, странные переходы, смешанные token choices.
+
+То есть проблема не обязательно в контексте. Проблема может быть в том, что model tokenizer и quantization entropy слишком бедны для stable multilingual generation.
+
+Для 125B MoE на 8GB VRAM sweet spot оказался:
+
+    Q2_0 — минимально безопасный баланс;
+    UD-Q4_K_XL — уже более комфортно, если память позволяет.
+
+В статье можно написать так:
+
+    IQ1_M быстро, но для multilingual text generation это может быть минированный квантизатор. Он экономит байты, но может разрушить языковую entropy. Для русской генерации критично сохранить достаточно токенизационной глубины. Q2_0 оказался точкой, где язык не превращается в кашу.
+
+8. KV cache и q4_0
+
+Официально --kv q4_0 означает, что key/value cache хранится в 4-bit формате.
+
+Грубая подкапотная логика:
+text
+
+KV memory ≈
+layers × heads × head_dim × 2 × context_tokens × bytes_per_element
+
+Для 16K контекста KV cache может съесть гигабайты. q4_0 снижает pressure на VRAM/CPU RAM, особенно если часть offload идёт в RAM/swap.
+
+Важно не утверждать, что 125B целиком “помещается” в 8GB. Правильно:
+
+    Модель не живёт полностью в VRAM. Но KV cache и attention state могут удерживаться в компактном формате, а часть вычислений уходит в CPU/swap buffer. Это позволяет запускать крупные MoE-модели на ограниченном GPU.
+
+9. Swap и vm.swappiness=10
+bash
+
+sudo fallocate -l 64G /swapfile
+sudo chmod 600 /swapfile
+sudo mkswap /swapfile
+sudo swapon /swapfile
+sudo sysctl -w vm.swappiness=10
+
+Логика:
+
+    32GB RAM мало для 125B-эксперимента;
+    64GB swap acts как L3 buffer;
+    vm.swappiness=10 снижает агрессивную свопизацию;
+    это помогает избежать thrashing, когда kernel постоянно вытесняет данные из RAM.
+
+В статье стоит указать, что swap — это не “ускорение”, а защита от OOM и thrashing.
+10. Контекст-прокси: что реально делать
+
+Модель имеет жёсткий context limit. Внешний прокси не “разблокирует” контекст, он делает умное усечение:
+
+    Сохраняет system prompt.
+    Оставляет attention anchors.
+    Обрезает старые messages.
+    Не даёт context overflow.
+    Стабилизирует generation.
+
+Это можно назвать “Attention Sink simulation”, но лучше объяснить аккуратно: это не магия, а engineering pattern.
+Пример FastAPI-прокси, skeleton
+python
+
+from fastapi import FastAPI
+from pydantic import BaseModel
+
+app = FastAPI()
+
+MAX_MESSAGES = 12
+MAX_CONTEXT_TOKENS = 16384
+
+class Message(BaseModel):
+    role: str
+    content: str
+
+class ChatRequest(BaseModel):
+    model: str
+    messages: list[Message]
+
+@app.post("/v1/chat/completions")
+def chat(request: ChatRequest):
+    messages = request.messages
+
+    # Always keep system messages
+    system = [m for m in messages if m.role == "system"]
+
+    # Keep first user context anchor
+    anchors = system[:1]
+
+    # Keep tail of conversation
+    tail = messages[-MAX_MESSAGES:]
+
+    # Avoid overflow: if context too long, keep system + tail
+    if len(messages) > MAX_MESSAGES:
+        messages = anchors + tail
+
+    # Here you would call model backend
+    # return {"response": model_generate(messages)}
+
+    return {"status": "ok", "messages": messages}
+
+В тексте статьи можно сказать:
+
+    Прокси не расширяет контекст модели. Он делает context budgeting. Если модель имеет 16K окно, прокси не позволяет ему взорваться: он оставляет системные якоря, последние сообщения и предотвращает token overflow.
+
+11. Команды запуска
+Базовый запуск через ROCm spoof
+bash
+
+export HSA_OVERRIDE_GFX_VERSION=10.3.0
+
+strata launch \
+  --family qwen \
+  --model q2_0 \
+  --context 16k \
+  --kv q4_0 \
+  --port 8080
+
+Qwen4-35B-A3B cold start
+bash
+
+export HSA_OVERRIDE_GFX_VERSION=10.3.0
+
+strata launch \
+  --family qwen4-35b-a3b \
+  --model ud-q4_k_xl \
+  --context 16k \
+  --kv q4_0 \
+  --vision cpu \
+  --parallel 1 \
+  --tune skip \
+  --access local \
+  --port 8080
+
+Для статьи важно дать два сценария:
+
+    normal: 27.8 TPS;
+    peak direct generation: 43.9 TPS;
+    Qwen4 preset: 52.5 TPS.
+
+12. Результаты эксперимента
+
+Можно оформить таблицей:
+Stage	Target	Quant	TPS	Result
+Host bootstrap	Strata 0.1.64	—	—	ROCm/HIP working
+Qwen3.6-35B	UD-Q4_K_XL	Q4	26.9	Stable Russian
+Qwen3.8-125B IQ1_M	IQ1_M	—	33.1	Fast but broken Russian
+Qwen3.8-125B Q2_0	Q2_0	Q4 KV	27.8 / 43.9	Stable 16K context
+Qwen4-35B	UD-Q4_K_XL	Q4	52.5	Fast, clean output
+13. Главное инженерное открытие статьи
+
+Не “125B можно запустить на 8GB”, а:
+
+    На ограниченных GPU проблема не только в VRAM, но и в quantization-aware tokenizer behavior. Слишком агрессивная квантизация может сохранить логику, но разрушить multilingual generation. Для русской модели IQ1_M может быть не выбором, а ловушкой.
+
+Это хорошая “хабрашная” мысль.
+14. README.md для GitHub
+
+Потом можно сделать README на английском. Скелет:
+markdown
+
+# Strata AMD MoE Lab
+
+A practical engineering experiment: running large MoE Qwen models on an AMD RX 6650 XT with 8 GB VRAM.
+
+## TL;DR
+
+This project demonstrates a ROCm spoofing workflow, KV-cache quantization, swap protection, and a FastAPI context proxy that prevents context overflow while preserving generation quality.
+
+## Hardware
+
+- Intel Core i5-12400F
+- 32 GB DDR4 RAM
+- AMD Radeon RX 6650 XT, 8 GB VRAM
+- Ubuntu Linux
+- NVMe storage
+
+## Key Findings
+
+1. `HSA_OVERRIDE_GFX_VERSION=10.3.0` can make RDNA2 runtime behave like gfx1030-class.
+2. `q4_0` KV cache is critical for large MoE context stability.
+3. 64 GB swap with `vm.swappiness=10` prevents OOM thrashing.
+4. `IQ1_M` may degrade Russian multilingual output.
+5. `Q2_0` is a practical lower bound for stable multilingual generation.
+6. External context proxy can keep system anchors and recent messages, preventing overflow.
+
+## Quick Start
+
+```bash
+export HSA_OVERRIDE_GFX_VERSION=10.3.0
+
+strata launch \
+  --family qwen \
+  --model q2_0 \
+  --context 16k \
+  --kv q4_0 \
+  --port 8080
+
+Benchmarks
+Model	Quant	TPS	Russian quality
+Qwen3.6-35B	UD-Q4_K_XL	26.9	10/10
+Qwen3.8-125B IQ1_M	IQ1_M	33.1	0/10
+Qwen3.8-125B Q2_0	Q2_0	27.8 / 43.9 peak	10/10
+Qwen4-35B-A3B	UD-Q4_K_XL	52.5	10/10
+Warning
+
+This is an experimental setup. Do not treat it as a guarantee for all ROCm kernels or all model versions.
+code
+
+
+---
+
+## 15. YouTube-сценарий
+
+Если потом делать ролик, можно строить по такой структуре:
+
+### Intro hook
+
+> “Я запустил 125B-модель на 8GB видеопамяти. И оказалось, что главная проблема не VRAM, а квантизация.”
+
+### Section 1: Hardware reality
+
+Показать:
+
+- RX 6650 XT;
+- 8GB VRAM;
+- 125B model;
+- “это звучит как абсурд”.
+
+### Section 2: ROCm spoofing
+
+Показать команду:
+
+```bash
+HSA_OVERRIDE_GFX_VERSION=10.3.0
+
+Объяснить, что это не чит, а compatibility hack.
+Section 3: KV cache and swap
+
+Показать:
+
+    64GB swap;
+    vm.swappiness=10;
+    q4_0 KV.
+
+Section 4: IQ1_M disaster
+
+Показать пример:
+
+    fast;
+    English okay;
+    Russian starts breaking.
+
+Крупный момент:
+
+    Speed without language stability is not a win.
+
+Section 5: Q2_0 fix
+
+Показать, что TPS чуть меньше, но Russian 10/10.
+Section 6: Proxy demo
+
+Показать:
+
+    FastAPI proxy;
+    system anchor;
+    context truncation;
+    stable response.
+
+Section 7: Qwen4 speed
+
+Показать:
+
+    52.5 TPS;
+    CPU vision bypass;
+    cold start.
+
+Final conclusion
+
+    На 8GB VRAM можно работать с очень большими MoE, но это требует не просто “взять минимальную квантизацию”, а правильно управлять контекстом, KV cache и tokenizer entropy.
+
+16. Что я бы выбрал прямо сейчас
+
+Брат, делаем так:
+
+    Первым — полный текст статьи на Хабр.
+    Вторым — README.md на английском.
+    Третьим — YouTube-сценарий на 8–12 минут.
+
+Если хочешь, следующим сообщением я могу выдать готовый полный текст статьи на Хабр, без скелета, уже как почти опубликованную заметку: с заголовком, лидом, таблицами, командами и подкапотной математикой.
+9 515 tokens · 35 503,7 tok/s
+Первым — полный текст статьи на Хабр.
+You · 15:14
+125B-модель на 8GB VRAM: как я заставил RX 6650 XT работать с Qwen3.8, отловил кривой IQ1_M и написал обходной контекст-прокси
+
+TL;DR: Запустить 125B MoE-модель на видеокарте с 8GB VRAM — задача не из простых, но выполнимая. Главный вывод трёхдневного эксперимента оказался не про дефицит памяти, а про то, что агрессивная квантизация (IQ1_M) может разрушить генерацию на русском языке, даже если логика модели сохраняется. Q2_0 с 4-bit KV cache и внешним FastAPI-прокси для усечения контекста дали стабильные 27–43 TPS и чистый русский язык. Финальный апгрейд до Qwen4-35B-A3B показал 52.5 TPS на том же железе.
+Введение: почему это вообще интересно?
+
+На рынке локальных LLM есть устойчивый миф: «125B модель требует минимум 24GB VRAM, а лучше 48GB». Это верно для классических dense-моделей, но не совсем корректно для MoE (Mixture of Experts) архитектур. В MoE активна не вся модель целиком, а лишь часть экспертов. Теоретически это позволяет работать с гигантами на скромном железе.
+
+Но теория разбивается о практику: ROCm капризничает, KV cache переполняет память, swap убивает производительность, а квантизаторы ломают языковую стабильность. За три дня я прошёл путь от «модель не стартует» до стабильного запуска Qwen3.8-Flash-Next 125B с чистым русским языком на AMD Radeon RX 6650 XT (8GB VRAM).
+
+В этой статье разберём:
+
+    как обойти ограничения ROCm через спуфинг;
+    почему IQ1_M опасен для мультиязычных моделей;
+    как внешний прокси спасает контекст;
+    какие цифры реальные, а какие — маркетинговые.
+
+Железо и базовая настройка
+Конфигурация тестовой машины
+json
+
+{
+  "host_os": "Ubuntu Linux",
+  "cpu": "Intel Core i5-12400F (6C/12T)",
+  "system_ram": "32 GB physical DDR4",
+  "gpu": {
+    "model": "AMD Radeon RX 6650 XT",
+    "vram": "8 GB physical GDDR6",
+    "architecture": "RDNA 2 (native gfx1032)"
+  },
+  "storage_tier": "NVMe SSD (149 GB free post-cleanup lifecycle)"
+}
+
+Ключевая инженерная проблема
+
+125B-модель не помещается в 8GB VRAM полностью. Но задача не в том, чтобы «всё в VRAM», а в том, чтобы:
+
+    Уменьшить KV cache до минимально рабочего размера.
+    Не дать OOM-killer убить процесс.
+    Сохранить attention budget (окно контекста).
+    Сохранить целостность токенизатора для русского языка.
+
+Последний пункт оказался критическим, но об этом позже.
+Шаг 1: ROCm спуфинг — почему работает HSA_OVERRIDE_GFX_VERSION
+Проблема
+
+AMD Radeon RX 6650 XT использует архитектуру RDNA 2 с ID gfx1032. ROCm/HIP runtime часто не имеет полноценной поддержки для конкретных десктопных чипов в этом family, особенно для LLM inference. Модель может не запуститься, падать с ошибками kernel или вылетать при attention operations.
+Решение
+bash
+
+export HSA_OVERRIDE_GFX_VERSION=10.3.0
+
+Это заставляет ROCm runtime идентифицировать чип как gfx1030 (серия RX 6800/6900), для которой поддержка более стабильна. Это не «магия», а compatibility hack через runtime identity spoofing.
+
+Важно: это не универсальная гарантия. Для некоторых ROCm версий или специфических kernel operations спуфинг может не сработать. Но в моём случае он позволил запустить MoE-модели на 8GB VRAM.
+Команда запуска базовой модели
+bash
+
+export HSA_OVERRIDE_GFX_VERSION=10.3.0
+
+strata launch \
+  --family qwen \
+  --model q2_0 \
+  --context 16k \
+  --kv q4_0 \
+  --port 8080
+
+Шаг 2: KV cache и q4_0 — подкапотная математика
+Почему KV cache критичен
+
+KV cache хранит ключи (Key) и значения (Value) для attention operations. Его размер рассчитывается примерно так:
+text
+
+KV memory ≈ 
+layers × heads × head_dim × 2 × context_tokens × bytes_per_element
+
+Для 16K контекста и 40-50 слоёв KV cache может занимать несколько гигабайт. На 8GB VRAM это катастрофа.
+q4_0 — 4-bit KV cache
+
+Флаг --kv q4_0 использует 4-bit квантизацию для хранения Key/Value пар. Это снижает memory pressure на 50-75% по сравнению с FP16.
+
+Грубая оценка экономии:
+
+    FP16: 2 bytes per element → 16K context × 40 layers × 32 heads × 80 head_dim ≈ 10 GB (переоценка, но порядок верный).
+    Q4_0: 0.5 bytes per element → ~5 GB.
+
+На практике это позволяет удержать контекст в пределах доступной RAM/VRAM, особенно с offload частью вычислений на CPU.
+Команда запуска 125B MoE
+bash
+
+export HSA_OVERRIDE_GFX_VERSION=10.3.0
+
+strata launch \
+  --family qwen \
+  --model q2_0 \
+  --context 16k \
+  --kv q4_0 \
+  --port 8080
+
+Здесь:
+
+    q2_0 — квантизация модели.
+    --kv q4_0 — KV cache в 4-bit.
+    --context 16k — жёсткое ограничение контекста.
+
+Шаг 3: Swap и vm.swappiness=10 — защита от thrashing
+Проблема
+
+32GB RAM для 125B модели мало. Часть KV cache и weights уходит в swap. Но Linux по умолчанию агрессивно свопит данные, что вызывает thrashing (постоянное перемещение данных между RAM и NVMe). Это убивает производительность и может привести к зависанию.
+Решение
+bash
+
+sudo fallocate -l 64G /swapfile
+sudo chmod 600 /swapfile
+sudo mkswap /swapfile
+sudo swapon /swapfile
+sudo sysctl -w vm.swappiness=10
+
+Логика:
+
+    64GB swap acts как L3 buffer для offloaded данных.
+    vm.swappiness=10 снижает агрессивность свопизации. Kernel предпочитает держать данные в RAM дольше, а не вытеснять их при малом давлении.
+
+Это не «ускорение», а защита от OOM и thrashing. Без этого 125B модель падала через 2-3 минуты работы.
+Шаг 4: Почему IQ1_M ломает русский язык (главный инженерный вывод)
+Эксперимент с IQ1_M
+
+Я попытался использовать IQ1_M (1-bit квантизация) для Qwen3.8-Flash-Next Coder, так как это даёт максимальную экономии памяти и потенциальный TPS boost.
+
+Результат:
+
+    TPS: 33.1 (быстро).
+    Русский язык: 0/10.
+    Английский и логика: интакты.
+
+Что произошло?
+
+IQ1_M — агрессивная квантизация, которая минимизирует entropy model weights. Она экономит байты, но может разрушить распределение токенов в multilingual tokenizer.
+
+Механизм деградации:
+
+    Tokenizer имеет словарь с миллионами токенов для разных языков.
+    Квантизация снижает precision weights.
+    Для редких или специфических токенов (например, русские окончания, диакритики, сложные слова) entropy становится слишком низкой.
+    Модель начинает «галлюцинировать» токенами: смешивает English и Russian, выдаёт обрывки, странные переходы.
+
+Вывод: IQ1_M может быть быстрым, но для multilingual generation это не всегда безопасный выбор. Для русской генерации критично сохранить достаточно токенизационной глубины.
+Sweet spot: Q2_0
+
+Для 125B MoE на 8GB VRAM оптимальным оказался Q2_0:
+
+    TPS: 27.8 (normal) / 43.9 (peak direct generation).
+    Русский язык: 10/10.
+    Логика: стабильная.
+
+Инженерный урок: Скорость без языковой стабильности — не победа. Q2_0 оказался точкой, где язык не превращается в кашу.
+Шаг 5: Внешний контекст-прокси (FastAPI)
+Проблема
+
+Модель имеет жёсткий context limit (16K). Если пользователь отправляет длинные диалоги или много системных сообщений, контекст переполняется. Модель падает или выдаёт мусор.
+Решение: Stateless FastAPI Proxy
+
+Прокси не «расширяет» контекст модели. Он делает context budgeting:
+
+    Сохраняет system prompt (anchors).
+    Оставляет последние N сообщений.
+    Обрезает старые сообщения.
+    Предотвращает token overflow.
+
+Пример FastAPI proxy skeleton
+python
+
+from fastapi import FastAPI
+from pydantic import BaseModel
+
+app = FastAPI()
+
+MAX_MESSAGES = 12
+MAX_CONTEXT_TOKENS = 16384
+
+class Message(BaseModel):
+    role: str
+    content: str
+
+class ChatRequest(BaseModel):
+    model: str
+    messages: list[Message]
+
+@app.post("/v1/chat/completions")
+def chat(request: ChatRequest):
+    messages = request.messages
+
+    # Always keep system messages as anchors
+    system = [m for m in messages if m.role == "system"]
+
+    # Keep first user context anchor (if exists)
+    anchors = system[:1]
+
+    # Keep tail of conversation
+    tail = messages[-MAX_MESSAGES:]
+
+    # Avoid overflow: if context too long, keep system + tail
+    if len(messages) > MAX_MESSAGES:
+        messages = anchors + tail
+
+    # Here you would call model backend via HTTP/gRPC
+    # return {"response": model_generate(messages)}
+
+    return {"status": "ok", "messages": messages}
+
+Attention Sink simulation
+
+В статье можно упомянуть «Attention Sink» как инженерный паттерн: прокси оставляет первые сообщения как якоря, чтобы attention не терял контекст. Это не магия, а стандартный pattern в RAG и context management.
+
+Команда запуска с прокси:
+bash
+
+export HSA_OVERRIDE_GFX_VERSION=10.3.0
+
+strata launch \
+  --family qwen \
+  --model q2_0 \
+  --context 16k \
+  --kv q4_0 \
+  --port 8080
+
+Прокси работает на порту 8081, передавая усечённые сообщения на 8080.
+Шаг 6: Финальный апгрейд — Qwen4-35B-A3B
+
+После успешного запуска 125B я обновил Strata Engine до v0.1.73 и Control до v0.1.76. Это позволило запустить Qwen4-35B-A3B (experimental December build) с более эффективной квантизацией UD-Q4_K_XL.
+Команда запуска Qwen4-35B-A3B
+bash
+
+export HSA_OVERRIDE_GFX_VERSION=10.3.0
+
+strata launch \
+  --family qwen4-35b-a3b \
+  --model ud-q4_k_xl \
+  --context 16k \
+  --kv q4_0 \
+  --vision cpu \
+  --parallel 1 \
+  --tune skip \
+  --access local \
+  --port 8080
+
+Результат:
+
+    TPS: 52.5.
+    Русский язык: 10/10.
+    Vision: CPU-bound fallback (optimized for 8GB VRAM bypass).
+
+Это подтверждает, что для 35B MoE на 8GB VRAM можно достичь высокой скорости без牺牲 качества языка.
+Итоговые результаты эксперимента
+Stage	Target Model	Quant	TPS	Russian Quality	Notes
+Host bootstrap	Strata 0.1.64	—	—	—	ROCm/HIP working, kernel tuning
+Qwen3.6-35B	UD-Q4_K_XL	Q4	26.9	10/10	Stable baseline
+Qwen3.8-125B IQ1_M	IQ1_M	—	33.1	0/10	Fast but broken Russian (Runglish)
+Qwen3.8-125B Q2_0	Q2_0	Q4 KV	27.8 / 43.9 peak	10/10	Stable 16K context via proxy
+Qwen4-35B-A3B	UD-Q4_K_XL	Q4	52.5	10/10	Fast, clean output, CPU vision bypass
+Подкапотная математика: почему это работает
+MoE vs Dense
+
+В dense модели все веса активны одновременно. В MoE только часть экспертов активна для каждого token. Это позволяет:
+
+    Offload inactive experts в RAM/swap.
+    Удерживать KV cache компактным.
+    Не требовать 24GB VRAM для 125B модели.
+
+KV cache и 4-bit
+
+q4_0 KV cache — это компромисс между precision и memory. Для attention operations 4-bit достаточно, так как Key/Value не требуют высокой точности для стабильного внимания. Это позволяет удержать 16K контекст на 8GB VRAM.
+Tokenizer entropy
+
+Квантизация снижает entropy model weights. Если entropy падает слишком сильно, tokenizer теряет ability to distinguish rare tokens. IQ1_M был too aggressive for multilingual. Q2_0 сохранил enough entropy для stable Russian generation.
+Заключение: главные выводы
+
+    ROCm спуфинг работает. HSA_OVERRIDE_GFX_VERSION=10.3.0 позволяет RDNA2 чипам работать как gfx1030-класс. Это не универсальное решение, но критично для LLM inference на десктопных AMD GPU.
+
+    KV cache — ключ к контексту. q4_0 KV cache позволяет удержать 16K контекст на 8GB VRAM. Без этого модель падает или выдаёт мусор.
+
+    Swap buffer защищает от thrashing. 64GB swap + vm.swappiness=10 предотвращает OOM-killer и thrashing, но не ускоряет вычисления напрямую.
+
+    IQ1_M — ловушка для multilingual. Агрессивная квантизация может сохранить логику, но разрушить языковую стабильность. Для русского языка Q2_0 оказался минимально безопасным sweet spot.
+
+    Контекст-прокси не расширяет контекст. Он делает context budgeting: сохраняет anchors, обрезает старые сообщения, предотвращает overflow. Это инженерный паттерн, а не магия.
+
+    Qwen4-35B-A3B — следующий шаг. 52.5 TPS на том же железе показывает, что новые версии квантизации и engine optimizations дают значительный boost без牺牲 качества языка.
+
+Что делать дальше?
+
+Если вы хотите воспроизвести эксперимент:
+
+    Установите ROCm/HIP для AMD GPU.
+    Настройте swap (64GB) и vm.swappiness=10.
+    Используйте HSA_OVERRIDE_GFX_VERSION=10.3.0.
+    Запускайте модели с --kv q4_0 и --context 16k.
+    Не используйте IQ1_M для multilingual generation, если русский язык критичен.
+    Напишите FastAPI proxy для context truncation.
+
+Это не «магия», а инженерный компромисс. Но он позволяет работать с 125B-моделями на 8GB VRAM — что было невозможно год назад.".конец лога.
+
